@@ -1,0 +1,7 @@
+
+load("toolchains.bzl", "w_toolchain")
+
+w_toolchain(
+    name = "wodehouse_local",
+    interpreter_path = "WODEHOUSE_HOME/wodehouse.py",
+)

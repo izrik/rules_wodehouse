@@ -1,0 +1,30 @@
+
+load("w_module.bzl", "w_module")
+load("winfo.bzl", "WInfo")
+
+toolchain_type(name = "toolchain_type")
+
+
+toolchain(
+    name = "wodehouse_local_toolchain",
+    exec_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:x86_64",
+    ],
+    target_compatible_with = [
+        "@platforms//os:macos",
+        "@platforms//cpu:x86_64",
+    ],
+    toolchain = "//toolchains:wodehouse_local",
+    toolchain_type = ":toolchain_type",
+)
+
+w_module(
+    name = "hello",
+    srcs = ["hello.w"],
+)
+
+w_module(
+    name = "print_args",
+    srcs = ["print_args.w"],
+)

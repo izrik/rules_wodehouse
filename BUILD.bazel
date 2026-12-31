@@ -1,5 +1,6 @@
 
 load("w_module.bzl", "w_module")
+load("w_repl.bzl", "w_repl")
 
 toolchain_type(
     name = "toolchain_type",
@@ -14,4 +15,8 @@ w_module(
 w_module(
     name = "print_args",
     srcs = ["print_args.w"],
+)
+
+w_repl(
+    name = "repl",
 )

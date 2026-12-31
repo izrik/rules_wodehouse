@@ -1,22 +1,9 @@
 
 load("w_module.bzl", "w_module")
-load("winfo.bzl", "WInfo")
 
-toolchain_type(name = "toolchain_type")
-
-
-toolchain(
-    name = "wodehouse_local_toolchain",
-    exec_compatible_with = [
-        "@platforms//os:macos",
-        "@platforms//cpu:x86_64",
-    ],
-    target_compatible_with = [
-        "@platforms//os:macos",
-        "@platforms//cpu:x86_64",
-    ],
-    toolchain = "//toolchains:wodehouse_local",
-    toolchain_type = ":toolchain_type",
+toolchain_type(
+    name = "toolchain_type",
+    visibility = ["//visibility:public"],
 )
 
 w_module(

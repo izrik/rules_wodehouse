@@ -1,4 +1,7 @@
 
 WInfo = provider(
-    fields = ['interpreter_path'],
+    fields = [
+        'interpreter',
+        'supporting_files',
+    ],
 )

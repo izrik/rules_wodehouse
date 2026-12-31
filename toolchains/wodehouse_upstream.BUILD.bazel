@@ -1,0 +1,16 @@
+
+load("@rules_python//python:py_binary.bzl", "py_binary")
+
+package(default_visibility = ["//visibility:public"])
+
+py_binary(
+    name = "wodehouse_interpreter",
+    srcs = glob(["**/*.py"]),
+    main = "wodehouse.py",
+    data = glob(["**/*.w"]),
+)
+
+filegroup(
+    name = "all_files",
+    srcs = glob(["**/*"]),
+)

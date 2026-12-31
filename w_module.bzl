@@ -3,24 +3,41 @@ WModuleInfo = provider(
     fields = ['srcs'],
 )
 
-exe_template = """\
+launcher_template = """\
 #!/bin/bash
-{interpreter_path} {file_to_run} "$@"
+set -euo pipefail
+RUNFILES="${{RUNFILES_DIR:-$0.runfiles}}"
+INTERPRETER="$RUNFILES/{interpreter}"
+export WODEHOUSEPATH="$(dirname "$INTERPRETER")"
+exec "$INTERPRETER" "$RUNFILES/{file_to_run}" "$@"
 """
 
+def _rlocationpath(ctx, file):
+    if file.short_path.startswith("../"):
+        return file.short_path[3:]
+    return ctx.workspace_name + "/" + file.short_path
+
 def _w_module_impl(ctx):
-    winfo = ctx.toolchains["//:toolchain_type"].winfo
-    print('using toolchain\'s interpreter at {}'.format(winfo.interpreter_path))
-    exe = ctx.actions.declare_file('{}-exe'.format(ctx.label.name))
-    exe_src = exe_template.format(
-        interpreter_path = winfo.interpreter_path,
-        file_to_run = ctx.files.srcs[0].path,
+    tc = ctx.toolchains["//:toolchain_type"]
+    print('using toolchain\'s interpreter at {}'.format(tc.interpreter.path))
+    launcher = ctx.actions.declare_file('{}-launcher'.format(ctx.label.name))
+    launcher_src = launcher_template.format(
+        interpreter = _rlocationpath(ctx, tc.interpreter),
+        file_to_run = _rlocationpath(ctx, ctx.files.srcs[0]),
     )
-    ctx.actions.write(exe, exe_src, is_executable = True)
-    runfiles = ctx.runfiles(files = ctx.files.srcs)
+    ctx.actions.write(
+        output = launcher,
+        content = launcher_src,
+        is_executable = True,
+    )
+    runfiles = ctx.runfiles(
+        files = ctx.files.srcs + [tc.interpreter],
+        transitive_files = tc.supporting_files,
+    )
+    runfiles = runfiles.merge(tc.interpreter_runfiles)
     return [
         DefaultInfo(
-            executable = exe,
+            executable = launcher,
             runfiles = runfiles,
         ),
         WModuleInfo(

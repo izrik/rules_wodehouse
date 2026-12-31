@@ -3,10 +3,27 @@ module(
     version = "0.1",
 )
 
-bazel_dep(name = "rules_python", version = "2.4.0")
 bazel_dep(name = "platforms", version = "1.1.0")
 
+bazel_dep(name = "rules_python", version = "2.4.0")
+python = use_extension("@rules_python//python/extensions:python.bzl", "python")
+python.toolchain(python_version = "3.14")
+rules_python_config = use_extension(
+    "@rules_python//python/extensions:config.bzl",
+    "config",
+)
+rules_python_config.explicit_init_py(default = True)
+
+http_archive = use_repo_rule("@bazel_tools//tools/build_defs/repo:http.bzl",
+    "http_archive")
+http_archive(
+    name = "wodehouse_upstream",
+    urls = ["https://github.com/izrik/wodehouse/archive/refs/heads/master.tar.gz"],
+    sha256 = "ed05d887fabf9d3e2f7b7a6deb8a08301ee321c8dfd8915f174bc287d1415558",
+    strip_prefix = "wodehouse-master",
+    build_file = "//toolchains:wodehouse_upstream.BUILD.bazel"
+)
 
 register_toolchains(
-    "//:wodehouse_local_toolchain",
+    "//toolchains:all",
 )
